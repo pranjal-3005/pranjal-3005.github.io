@@ -1,0 +1,972 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Pranjal Bhosle — Data Engineer</title>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Mono:wght@300;400;500&display=swap" rel="stylesheet"/>
+  <style>
+    :root {
+      --black: #0a0a0a;
+      --white: #f5f5f0;
+      --gray-dark: #1a1a1a;
+      --gray-mid: #3a3a3a;
+      --gray-light: #aaaaaa;
+      --gray-faint: #e8e8e3;
+      --accent: #ffffff;
+      --border: rgba(255,255,255,0.12);
+    }
+
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      background: var(--black);
+      color: var(--white);
+      font-family: 'DM Mono', monospace;
+      font-weight: 300;
+      line-height: 1.7;
+      overflow-x: hidden;
+    }
+
+    /* ── NOISE TEXTURE OVERLAY ── */
+    body::before {
+      content: '';
+      position: fixed;
+      inset: 0;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.04'/%3E%3C/svg%3E");
+      opacity: 0.4;
+      pointer-events: none;
+      z-index: 9999;
+    }
+
+    /* ── NAVIGATION ── */
+    nav {
+      position: fixed;
+      top: 0; left: 0; right: 0;
+      z-index: 100;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 1.4rem 4rem;
+      background: rgba(10,10,10,0.85);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .nav-logo {
+      font-family: 'DM Serif Display', serif;
+      font-size: 1.2rem;
+      letter-spacing: 0.05em;
+      color: var(--white);
+      text-decoration: none;
+    }
+
+    .nav-links {
+      display: flex;
+      gap: 2.5rem;
+      list-style: none;
+    }
+
+    .nav-links a {
+      color: var(--gray-light);
+      text-decoration: none;
+      font-size: 0.72rem;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      transition: color 0.25s;
+    }
+
+    .nav-links a:hover { color: var(--white); }
+
+    /* ── HERO ── */
+    #hero {
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      padding: 8rem 4rem 4rem;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .hero-grid-lines {
+      position: absolute;
+      inset: 0;
+      background-image:
+        linear-gradient(rgba(255,255,255,0.03) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(255,255,255,0.03) 1px, transparent 1px);
+      background-size: 80px 80px;
+      pointer-events: none;
+    }
+
+    .hero-tag {
+      font-size: 0.7rem;
+      letter-spacing: 0.25em;
+      text-transform: uppercase;
+      color: var(--gray-light);
+      margin-bottom: 1.5rem;
+      display: flex;
+      align-items: center;
+      gap: 0.8rem;
+    }
+
+    .hero-tag::before {
+      content: '';
+      display: block;
+      width: 2rem;
+      height: 1px;
+      background: var(--gray-light);
+    }
+
+    h1.hero-name {
+      font-family: 'DM Serif Display', serif;
+      font-size: clamp(3.5rem, 9vw, 8rem);
+      line-height: 0.95;
+      letter-spacing: -0.02em;
+      margin-bottom: 1rem;
+    }
+
+    h1.hero-name span {
+      display: block;
+      font-style: italic;
+      color: var(--gray-light);
+    }
+
+    .hero-desc {
+      max-width: 520px;
+      font-size: 0.85rem;
+      color: var(--gray-light);
+      margin: 2rem 0 3rem;
+      line-height: 1.9;
+    }
+
+    .hero-cta-row {
+      display: flex;
+      gap: 1rem;
+      flex-wrap: wrap;
+    }
+
+    .btn {
+      display: inline-block;
+      padding: 0.75rem 2rem;
+      font-family: 'DM Mono', monospace;
+      font-size: 0.72rem;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      text-decoration: none;
+      border: 1px solid var(--white);
+      color: var(--black);
+      background: var(--white);
+      transition: background 0.25s, color 0.25s;
+      cursor: pointer;
+    }
+
+    .btn:hover { background: var(--black); color: var(--white); }
+
+    .btn-outline {
+      background: transparent;
+      color: var(--white);
+    }
+
+    .btn-outline:hover { background: var(--white); color: var(--black); }
+
+    .hero-stats {
+      position: absolute;
+      right: 4rem;
+      bottom: 4rem;
+      display: flex;
+      flex-direction: column;
+      gap: 2rem;
+      text-align: right;
+    }
+
+    .stat-num {
+      font-family: 'DM Serif Display', serif;
+      font-size: 2.5rem;
+      line-height: 1;
+    }
+
+    .stat-label {
+      font-size: 0.65rem;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      color: var(--gray-light);
+    }
+
+    /* ── SECTION BASE ── */
+    section {
+      padding: 6rem 4rem;
+      border-top: 1px solid var(--border);
+    }
+
+    .section-header {
+      display: flex;
+      align-items: baseline;
+      gap: 1.5rem;
+      margin-bottom: 4rem;
+    }
+
+    .section-num {
+      font-size: 0.65rem;
+      letter-spacing: 0.2em;
+      color: var(--gray-light);
+    }
+
+    h2.section-title {
+      font-family: 'DM Serif Display', serif;
+      font-size: clamp(1.8rem, 4vw, 3rem);
+      font-weight: 400;
+      letter-spacing: -0.01em;
+    }
+
+    /* ── ABOUT ── */
+    #about .about-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 4rem;
+      align-items: start;
+    }
+
+    .about-text p {
+      color: var(--gray-light);
+      font-size: 0.85rem;
+      margin-bottom: 1.2rem;
+      line-height: 1.9;
+    }
+
+    .about-details {
+      display: grid;
+      gap: 1.2rem;
+    }
+
+    .detail-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 0.9rem 0;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .detail-key {
+      font-size: 0.65rem;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      color: var(--gray-light);
+    }
+
+    .detail-val {
+      font-size: 0.82rem;
+      color: var(--white);
+    }
+
+    /* ── SKILLS ── */
+    #skills .skills-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 1.5rem;
+    }
+
+    .skill-card {
+      border: 1px solid var(--border);
+      padding: 2rem;
+      position: relative;
+      transition: border-color 0.3s, transform 0.3s;
+    }
+
+    .skill-card:hover {
+      border-color: rgba(255,255,255,0.5);
+      transform: translateY(-4px);
+    }
+
+    .skill-card-icon {
+      font-size: 1.6rem;
+      margin-bottom: 1rem;
+      filter: grayscale(1);
+    }
+
+    .skill-card-title {
+      font-size: 0.7rem;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      margin-bottom: 1.2rem;
+      color: var(--white);
+    }
+
+    .skill-tags {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+    }
+
+    .tag {
+      font-size: 0.65rem;
+      letter-spacing: 0.1em;
+      padding: 0.3rem 0.7rem;
+      border: 1px solid var(--border);
+      color: var(--gray-light);
+      transition: border-color 0.2s, color 0.2s;
+    }
+
+    .skill-card:hover .tag {
+      border-color: rgba(255,255,255,0.3);
+      color: var(--white);
+    }
+
+    /* ── TIMELINE ── */
+    #timeline .timeline-wrap {
+      position: relative;
+      padding-left: 2rem;
+    }
+
+    .timeline-wrap::before {
+      content: '';
+      position: absolute;
+      left: 0;
+      top: 0.6rem;
+      bottom: 0;
+      width: 1px;
+      background: linear-gradient(to bottom, var(--white), transparent);
+    }
+
+    .timeline-item {
+      position: relative;
+      padding: 0 0 3.5rem 3rem;
+      opacity: 0;
+      transform: translateY(20px);
+      transition: opacity 0.6s ease, transform 0.6s ease;
+    }
+
+    .timeline-item.visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    .timeline-item::before {
+      content: '';
+      position: absolute;
+      left: -4px;
+      top: 0.55rem;
+      width: 9px; height: 9px;
+      border: 1px solid var(--white);
+      background: var(--black);
+      border-radius: 50%;
+    }
+
+    .timeline-item.active::before {
+      background: var(--white);
+    }
+
+    .timeline-meta {
+      display: flex;
+      align-items: center;
+      gap: 1.2rem;
+      margin-bottom: 0.5rem;
+    }
+
+    .timeline-date {
+      font-size: 0.65rem;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      color: var(--gray-light);
+    }
+
+    .timeline-badge {
+      font-size: 0.6rem;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      padding: 0.2rem 0.6rem;
+      border: 1px solid var(--border);
+      color: var(--gray-light);
+    }
+
+    .timeline-badge.current {
+      border-color: var(--white);
+      color: var(--white);
+    }
+
+    .timeline-role {
+      font-family: 'DM Serif Display', serif;
+      font-size: 1.4rem;
+      margin-bottom: 0.3rem;
+    }
+
+    .timeline-org {
+      font-size: 0.78rem;
+      color: var(--gray-light);
+      margin-bottom: 0.9rem;
+    }
+
+    .timeline-desc {
+      font-size: 0.82rem;
+      color: var(--gray-light);
+      max-width: 580px;
+      line-height: 1.85;
+    }
+
+    .timeline-stack {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+      margin-top: 1rem;
+    }
+
+    /* ── PROJECTS ── */
+    #projects .projects-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+      gap: 1.5rem;
+    }
+
+    .project-card {
+      border: 1px solid var(--border);
+      padding: 2.2rem;
+      position: relative;
+      overflow: hidden;
+      transition: border-color 0.3s;
+    }
+
+    .project-card::after {
+      content: '';
+      position: absolute;
+      top: 0; right: 0;
+      width: 60px; height: 60px;
+      background: linear-gradient(135deg, transparent 50%, rgba(255,255,255,0.04) 50%);
+    }
+
+    .project-card:hover { border-color: rgba(255,255,255,0.45); }
+
+    .project-num {
+      font-size: 0.6rem;
+      letter-spacing: 0.2em;
+      color: var(--gray-light);
+      margin-bottom: 1.2rem;
+    }
+
+    .project-title {
+      font-family: 'DM Serif Display', serif;
+      font-size: 1.3rem;
+      margin-bottom: 0.8rem;
+      line-height: 1.3;
+    }
+
+    .project-desc {
+      font-size: 0.8rem;
+      color: var(--gray-light);
+      line-height: 1.85;
+      margin-bottom: 1.5rem;
+    }
+
+    .project-year {
+      font-size: 0.65rem;
+      letter-spacing: 0.18em;
+      color: var(--gray-light);
+      text-transform: uppercase;
+      margin-top: 1.2rem;
+      border-top: 1px solid var(--border);
+      padding-top: 1rem;
+    }
+
+    /* ── CONTACT ── */
+    #contact .contact-inner {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 4rem;
+      align-items: start;
+    }
+
+    .contact-heading {
+      font-family: 'DM Serif Display', serif;
+      font-size: clamp(2rem, 5vw, 4rem);
+      line-height: 1.1;
+      margin-bottom: 1.5rem;
+    }
+
+    .contact-sub {
+      font-size: 0.83rem;
+      color: var(--gray-light);
+      line-height: 1.85;
+      margin-bottom: 2rem;
+    }
+
+    .contact-links {
+      display: flex;
+      flex-direction: column;
+      gap: 1rem;
+    }
+
+    .contact-link {
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+      color: var(--gray-light);
+      text-decoration: none;
+      font-size: 0.82rem;
+      padding: 1rem 0;
+      border-bottom: 1px solid var(--border);
+      transition: color 0.25s;
+    }
+
+    .contact-link:hover { color: var(--white); }
+
+    .contact-link-icon {
+      width: 1.8rem;
+      height: 1.8rem;
+      border: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.8rem;
+      flex-shrink: 0;
+    }
+
+    /* ── FOOTER ── */
+    footer {
+      border-top: 1px solid var(--border);
+      padding: 2rem 4rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    footer span {
+      font-size: 0.7rem;
+      color: var(--gray-light);
+      letter-spacing: 0.1em;
+    }
+
+    /* ── SCROLL ANIMATIONS ── */
+    .fade-in {
+      opacity: 0;
+      transform: translateY(24px);
+      transition: opacity 0.7s ease, transform 0.7s ease;
+    }
+    .fade-in.visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    /* ── RESPONSIVE ── */
+    @media (max-width: 768px) {
+      nav { padding: 1rem 1.5rem; }
+      .nav-links { display: none; }
+      section { padding: 4rem 1.5rem; }
+      #hero { padding: 7rem 1.5rem 10rem; }
+      #about .about-grid,
+      #contact .contact-inner { grid-template-columns: 1fr; gap: 2.5rem; }
+      .hero-stats { position: static; flex-direction: row; gap: 2.5rem; margin-top: 3rem; text-align: left; }
+      h1.hero-name { font-size: 3.2rem; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav>
+  <a href="#hero" class="nav-logo">PB.</a>
+  <ul class="nav-links">
+    <li><a href="#about">About</a></li>
+    <li><a href="#skills">Skills</a></li>
+    <li><a href="#timeline">Journey</a></li>
+    <li><a href="#projects">Projects</a></li>
+    <li><a href="#contact">Contact</a></li>
+  </ul>
+</nav>
+
+<!-- HERO -->
+<section id="hero">
+  <div class="hero-grid-lines"></div>
+  <div class="hero-tag">Available for opportunities</div>
+  <h1 class="hero-name">
+    Pranjal
+    <span>Bhosle</span>
+  </h1>
+  <p class="hero-desc">
+    Data Engineer & Analytics Specialist. I build robust ETL pipelines, 
+    transform raw data into business insights, and architect data warehouses 
+    that power decisions.
+  </p>
+  <div class="hero-cta-row">
+    <a href="#projects" class="btn">View Projects</a>
+    <a href="#contact" class="btn btn-outline">Get in Touch</a>
+  </div>
+  <div class="hero-stats">
+    <div>
+      <div class="stat-num">4+</div>
+      <div class="stat-label">Projects Shipped</div>
+    </div>
+    <div>
+      <div class="stat-num">8.39</div>
+      <div class="stat-label">CGPA / 10</div>
+    </div>
+    <div>
+      <div class="stat-num">2</div>
+      <div class="stat-label">Internships</div>
+    </div>
+  </div>
+</section>
+
+<!-- ABOUT -->
+<section id="about">
+  <div class="section-header fade-in">
+    <span class="section-num">01</span>
+    <h2 class="section-title">About Me</h2>
+  </div>
+  <div class="about-grid">
+    <div class="about-text fade-in">
+      <p>
+        I'm a final-year Computer Engineering student at SVIT, Vasad, passionate about
+        turning messy, raw data into clean, structured, and actionable intelligence.
+      </p>
+      <p>
+        My work spans the full data lifecycle — from ingesting raw ERP/CRM data through
+        Bronze–Silver–Gold medallion pipelines to delivering interactive Power BI and
+        Tableau dashboards that business stakeholders actually use.
+      </p>
+      <p>
+        Currently interning at Rishabh Software where I build Azure Data Factory pipelines
+        and SQL-based transformation workflows. I believe good data engineering is invisible —
+        the pipeline just works, and the insights are undeniable.
+      </p>
+    </div>
+    <div class="about-details fade-in">
+      <div class="detail-row">
+        <span class="detail-key">Location</span>
+        <span class="detail-val">Vadodara, India</span>
+      </div>
+      <div class="detail-row">
+        <span class="detail-key">Degree</span>
+        <span class="detail-val">B.E. Computer Engineering</span>
+      </div>
+      <div class="detail-row">
+        <span class="detail-key">University</span>
+        <span class="detail-val">SVIT, Vasad</span>
+      </div>
+      <div class="detail-row">
+        <span class="detail-key">Graduation</span>
+        <span class="detail-val">2026</span>
+      </div>
+      <div class="detail-row">
+        <span class="detail-key">Focus</span>
+        <span class="detail-val">Data Engineering & Analytics</span>
+      </div>
+      <div class="detail-row">
+        <span class="detail-key">Email</span>
+        <span class="detail-val">pranjal.bhosle3005@gmail.com</span>
+      </div>
+      <div class="detail-row">
+        <span class="detail-key">Phone</span>
+        <span class="detail-val">+91 7984129374</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- SKILLS -->
+<section id="skills">
+  <div class="section-header fade-in">
+    <span class="section-num">02</span>
+    <h2 class="section-title">Skills & Stack</h2>
+  </div>
+  <div class="skills-grid">
+
+    <div class="skill-card fade-in">
+      <div class="skill-card-icon">🗄️</div>
+      <div class="skill-card-title">Data Engineering</div>
+      <div class="skill-tags">
+        <span class="tag">ETL Pipelines</span>
+        <span class="tag">ELT</span>
+        <span class="tag">Azure Data Factory</span>
+        <span class="tag">Data Ingestion</span>
+        <span class="tag">Medallion Architecture</span>
+        <span class="tag">Pipeline Automation</span>
+      </div>
+    </div>
+
+    <div class="skill-card fade-in">
+      <div class="skill-card-icon">🗃️</div>
+      <div class="skill-card-title">Databases & Warehousing</div>
+      <div class="skill-tags">
+        <span class="tag">SQL</span>
+        <span class="tag">SQL Server</span>
+        <span class="tag">Data Warehousing</span>
+        <span class="tag">Star Schema</span>
+        <span class="tag">Fact & Dimension Tables</span>
+        <span class="tag">Data Modeling</span>
+      </div>
+    </div>
+
+    <div class="skill-card fade-in">
+      <div class="skill-card-icon">📊</div>
+      <div class="skill-card-title">Analytics & BI</div>
+      <div class="skill-tags">
+        <span class="tag">Power BI</span>
+        <span class="tag">Tableau</span>
+        <span class="tag">KPI Reporting</span>
+        <span class="tag">Dashboard Development</span>
+        <span class="tag">Business Intelligence</span>
+        <span class="tag">Data Visualization</span>
+      </div>
+    </div>
+
+    <div class="skill-card fade-in">
+      <div class="skill-card-icon">🐍</div>
+      <div class="skill-card-title">Programming & Tools</div>
+      <div class="skill-tags">
+        <span class="tag">Python</span>
+        <span class="tag">SQL Scripting</span>
+        <span class="tag">Excel</span>
+        <span class="tag">Data Cleaning</span>
+        <span class="tag">Data Transformation</span>
+      </div>
+    </div>
+
+    <div class="skill-card fade-in">
+      <div class="skill-card-icon">☁️</div>
+      <div class="skill-card-title">Cloud & Infrastructure</div>
+      <div class="skill-tags">
+        <span class="tag">Azure Data Factory</span>
+        <span class="tag">Azure Cloud</span>
+        <span class="tag">Cloud ETL</span>
+        <span class="tag">Centralized Databases</span>
+      </div>
+    </div>
+
+    <div class="skill-card fade-in">
+      <div class="skill-card-icon">🤝</div>
+      <div class="skill-card-title">Soft Skills</div>
+      <div class="skill-tags">
+        <span class="tag">Analytical Thinking</span>
+        <span class="tag">Problem Solving</span>
+        <span class="tag">Team Collaboration</span>
+        <span class="tag">Communication</span>
+        <span class="tag">Time Management</span>
+      </div>
+    </div>
+
+  </div>
+</section>
+
+<!-- TIMELINE -->
+<section id="timeline">
+  <div class="section-header fade-in">
+    <span class="section-num">03</span>
+    <h2 class="section-title">Journey</h2>
+  </div>
+
+  <div class="timeline-wrap">
+
+    <div class="timeline-item active">
+      <div class="timeline-meta">
+        <span class="timeline-date">Jan 2026 – Jun 2026</span>
+        <span class="timeline-badge current">Current</span>
+      </div>
+      <div class="timeline-role">Data Engineering Intern</div>
+      <div class="timeline-org">Rishabh Software · Vadodara</div>
+      <div class="timeline-desc">
+        Working on production-grade data engineering projects — building ETL pipelines 
+        using Azure Data Factory, writing complex SQL transformations, and delivering 
+        Power BI dashboards that surface business-critical KPIs from structured datasets.
+      </div>
+      <div class="timeline-stack">
+        <span class="tag">Azure Data Factory</span>
+        <span class="tag">SQL</span>
+        <span class="tag">Power BI</span>
+        <span class="tag">ETL</span>
+      </div>
+    </div>
+
+    <div class="timeline-item">
+      <div class="timeline-meta">
+        <span class="timeline-date">Jul 2025 – Jul 2025</span>
+        <span class="timeline-badge">Internship</span>
+      </div>
+      <div class="timeline-role">Data Analytics Intern</div>
+      <div class="timeline-org">IBM SkillsBuild × CSRBOX · Ahmedabad</div>
+      <div class="timeline-desc">
+        Completed an intensive online internship program in collaboration with IBM SkillsBuild,
+        gaining hands-on experience with data analytics techniques, business insight generation, 
+        and professional data visualization using Excel and analytics tools.
+      </div>
+      <div class="timeline-stack">
+        <span class="tag">Excel</span>
+        <span class="tag">Data Analytics</span>
+        <span class="tag">Data Visualization</span>
+        <span class="tag">Business Insights</span>
+      </div>
+    </div>
+
+    <div class="timeline-item">
+      <div class="timeline-meta">
+        <span class="timeline-date">2022 – 2026</span>
+        <span class="timeline-badge">Education</span>
+      </div>
+      <div class="timeline-role">B.E. Computer Engineering</div>
+      <div class="timeline-org">Sardar Vallabhbhai Patel Institute of Technology, Vasad</div>
+      <div class="timeline-desc">
+        Pursuing a Bachelor of Engineering in Computer Engineering with a CGPA of 8.39/10.
+        Core coursework spanning database systems, data structures, algorithms, and software engineering.
+        Complemented academics with practical data projects and two industry internships.
+      </div>
+      <div class="timeline-stack">
+        <span class="tag">CGPA 8.39 / 10</span>
+        <span class="tag">Computer Engineering</span>
+        <span class="tag">GTU</span>
+      </div>
+    </div>
+
+  </div>
+</section>
+
+<!-- PROJECTS -->
+<section id="projects">
+  <div class="section-header fade-in">
+    <span class="section-num">04</span>
+    <h2 class="section-title">Projects</h2>
+  </div>
+  <div class="projects-grid">
+
+    <div class="project-card fade-in">
+      <div class="project-num">— 01</div>
+      <div class="project-title">SQL Data Warehouse</div>
+      <div class="project-desc">
+        Architected a full SQL Data Warehouse integrating ERP and CRM data using ETL/ELT 
+        processes. Implemented a three-layer Medallion Architecture (Bronze → Silver → Gold) 
+        for ingestion, cleaning, and transformation. Designed Fact and Dimension tables with 
+        Star Schema for optimized analytics queries.
+      </div>
+      <div class="skill-tags">
+        <span class="tag">SQL Server</span>
+        <span class="tag">ETL/ELT</span>
+        <span class="tag">Medallion Architecture</span>
+        <span class="tag">Star Schema</span>
+      </div>
+      <div class="project-year">2026</div>
+    </div>
+
+    <div class="project-card fade-in">
+      <div class="project-num">— 02</div>
+      <div class="project-title">Real Estate ETL Pipeline</div>
+      <div class="project-desc">
+        Built a production ETL pipeline using Azure Data Factory to automate extraction, 
+        transformation, and loading of real estate sales data into a centralized SQL database.
+        Reduced manual data processing overhead and ensured reliable data availability for reporting.
+      </div>
+      <div class="skill-tags">
+        <span class="tag">Azure Data Factory</span>
+        <span class="tag">SQL</span>
+        <span class="tag">ETL Automation</span>
+        <span class="tag">Cloud</span>
+      </div>
+      <div class="project-year">2026</div>
+    </div>
+
+    <div class="project-card fade-in">
+      <div class="project-num">— 03</div>
+      <div class="project-title">Sales Data Dashboard</div>
+      <div class="project-desc">
+        Built a dynamic, multi-page Power BI dashboard to track sales trends, customer behaviour,
+        revenue, and profit analysis. Ingested CSV data through custom transformations and presented 
+        interactive charts with drill-through KPI visualizations for business stakeholders.
+      </div>
+      <div class="skill-tags">
+        <span class="tag">Power BI</span>
+        <span class="tag">CSV</span>
+        <span class="tag">KPI</span>
+        <span class="tag">Data Analytics</span>
+      </div>
+      <div class="project-year">2025 – 2026</div>
+    </div>
+
+    <div class="project-card fade-in">
+      <div class="project-num">— 04</div>
+      <div class="project-title">Tourism Analytics Dashboard</div>
+      <div class="project-desc">
+        Developed an interactive Tableau dashboard analysing regional tourism trends, 
+        revenue vs. expenses, seasonal profit patterns, and accommodation insights. 
+        Combined KPI reporting with rich visual storytelling to make regional data 
+        accessible and actionable.
+      </div>
+      <div class="skill-tags">
+        <span class="tag">Tableau</span>
+        <span class="tag">Excel</span>
+        <span class="tag">Data Visualization</span>
+        <span class="tag">KPI Reports</span>
+      </div>
+      <div class="project-year">2024 – 2025</div>
+    </div>
+
+  </div>
+</section>
+
+<!-- CONTACT -->
+<section id="contact">
+  <div class="section-header fade-in">
+    <span class="section-num">05</span>
+    <h2 class="section-title">Contact</h2>
+  </div>
+  <div class="contact-inner">
+    <div class="fade-in">
+      <div class="contact-heading">
+        Let's build<br/><em style="font-family:'DM Serif Display',serif; font-style:italic;">something</em><br/>together.
+      </div>
+      <p class="contact-sub">
+        I'm currently open to full-time Data Engineering roles, internship extensions,
+        and interesting data projects. If you're working on something that involves 
+        pipelines, warehouses, or dashboards — let's talk.
+      </p>
+      <a href="mailto:pranjal.bhosle3005@gmail.com" class="btn">Send an Email</a>
+    </div>
+    <div class="contact-links fade-in">
+      <a href="mailto:pranjal.bhosle3005@gmail.com" class="contact-link">
+        <div class="contact-link-icon">@</div>
+        pranjal.bhosle3005@gmail.com
+      </a>
+      <a href="tel:+917984129374" class="contact-link">
+        <div class="contact-link-icon">✆</div>
+        +91 7984129374
+      </a>
+      <a href="https://linkedin.com" target="_blank" class="contact-link">
+        <div class="contact-link-icon">in</div>
+        LinkedIn Profile
+      </a>
+      <a href="https://github.com" target="_blank" class="contact-link">
+        <div class="contact-link-icon">gh</div>
+        GitHub Profile
+      </a>
+      <div class="contact-link" style="cursor:default;">
+        <div class="contact-link-icon">📍</div>
+        Vadodara, Gujarat, India
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <span>© 2026 Pranjal Bhosle</span>
+  <span>Data Engineer · Vadodara, India</span>
+</footer>
+
+<script>
+  // Scroll-triggered fade-in
+  const observer = new IntersectionObserver((entries) => {
+    entries.forEach(e => {
+      if (e.isIntersecting) {
+        e.target.classList.add('visible');
+        observer.unobserve(e.target);
+      }
+    });
+  }, { threshold: 0.12 });
+
+  document.querySelectorAll('.fade-in, .timeline-item').forEach(el => observer.observe(el));
+
+  // Stagger delays for grid children
+  document.querySelectorAll('.skills-grid .skill-card, .projects-grid .project-card').forEach((el, i) => {
+    el.style.transitionDelay = `${i * 0.08}s`;
+  });
+</script>
+
+</body>
+</html>
